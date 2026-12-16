@@ -53,8 +53,18 @@ class AudioEngine {
         this.master.gain.value = this.muted ? 0 : this.volume;
         this.master.connect(ctx.destination);
         this.musicBus = ctx.createGain();
-        this.musicBus.gain.value = 0.55;
+        this.musicBus.gain.value = 0.9;
         this.musicBus.connect(this.master);
+        // Soft hall reverb on the music (generated impulse, no audio file).
+        try {
+          const verb = ctx.createConvolver();
+          verb.buffer = this.makeImpulse(ctx, 3.2);
+          const wet = ctx.createGain();
+          wet.gain.value = 0.38;
+          this.musicBus.connect(verb).connect(wet).connect(this.master);
+        } catch {
+          /* reverb is optional */
+        }
         this.sfxBus = ctx.createGain();
         this.sfxBus.gain.value = 0.9;
         this.sfxBus.connect(this.master);
@@ -124,6 +134,17 @@ class AudioEngine {
     return buf;
   }
 
+  /** Stereo decaying noise: the impulse response for a smooth, natural reverb. */
+  private makeImpulse(ctx: Ctx, seconds: number): AudioBuffer {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    return buf;
+  }
+
   private noiseSource(): AudioBufferSourceNode {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
@@ -184,151 +205,218 @@ class AudioEngine {
     };
   }
 
+  /** MIDI note number to frequency (69 = A4 = 440 Hz). */
+  private hz(m: number): number {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  /**
+   * Soothing ambient music: slow pad chords that cross-fade into each other, a
+   * gentle filter "breath", and an occasional music-box note on top. Everything
+   * runs through the shared reverb set up in unlock().
+   */
+  private ambient(
+    out: GainNode,
+    o: {
+      chords: number[][];
+      chordSec: number;
+      wave: OscillatorType;
+      cutoff: number;
+      padGain: number;
+      melody: number[];
+      melodyEvery: [number, number];
+      melodyGain: number;
+      melodyWave?: OscillatorType;
+    },
+  ): () => void {
+    const ctx = this.ctx!;
+    const padBus = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = o.cutoff;
+    lp.Q.value = 0.3;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.05;
+    const lfoAmt = ctx.createGain();
+    lfoAmt.gain.value = o.cutoff * 0.25;
+    lfo.connect(lfoAmt).connect(lp.frequency);
+    lfo.start();
+    padBus.connect(lp).connect(out);
+
+    let idx = 0;
+    let alive = true;
+    const playChord = () => {
+      if (!alive || !this.live) return;
+      const t = ctx.currentTime + 0.05;
+      const len = o.chordSec;
+      for (const m of o.chords[idx % o.chords.length]) {
+        // Two slightly detuned voices per note give a soft chorus.
+        for (const det of [-6, 6]) {
+          const osc = ctx.createOscillator();
+          osc.type = o.wave;
+          osc.frequency.value = this.hz(m);
+          osc.detune.value = det;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(o.padGain, t + 2.5);
+          g.gain.setValueAtTime(o.padGain, t + len);
+          g.gain.linearRampToValueAtTime(0.0001, t + len + 3);
+          osc.connect(g).connect(padBus);
+          osc.start(t);
+          osc.stop(t + len + 3.2);
+        }
+      }
+      idx++;
+    };
+    playChord();
+    const chordTimer = window.setInterval(playChord, o.chordSec * 1000);
+
+    const cancelMelody = this.every(o.melodyEvery[0], o.melodyEvery[1], () => {
+      const f = this.hz(o.melody[Math.floor(Math.random() * o.melody.length)]);
+      this.tone(f, 2.4, o.melodyWave ?? 'sine', o.melodyGain, 0, undefined, out);
+      this.tone(f * 2, 1.1, 'sine', o.melodyGain * 0.15, 0, undefined, out);
+    });
+
+    return () => {
+      alive = false;
+      window.clearInterval(chordTimer);
+      cancelMelody();
+      this.safeStop(lfo);
+    };
+  }
+
+  /** Level 1, the garden: warm, hopeful major-seventh chords, chimes and a light breeze. */
   private gardenLoop(out: GainNode): () => void {
     const ctx = this.ctx!;
-    const nodes: AudioScheduledSourceNode[] = [];
-    // Wind: noise through a slowly wandering band-pass.
+    const stopMusic = this.ambient(out, {
+      // Cmaj7, Am7, Fmaj7, G6
+      chords: [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 52, 59]],
+      chordSec: 8,
+      wave: 'triangle',
+      cutoff: 1500,
+      padGain: 0.02,
+      melody: [72, 74, 76, 79, 81, 84],
+      melodyEvery: [1800, 4200],
+      melodyGain: 0.04,
+    });
     const wind = this.noiseSource();
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.value = 500;
-    bp.Q.value = 0.7;
-    const windGain = ctx.createGain();
-    windGain.gain.value = 0.09;
+    bp.frequency.value = 420;
+    bp.Q.value = 0.5;
+    const wg = ctx.createGain();
+    wg.gain.value = 0.03;
     const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.08;
-    const lfoAmt = ctx.createGain();
-    lfoAmt.gain.value = 300;
-    lfo.connect(lfoAmt).connect(bp.frequency);
-    wind.connect(bp).connect(windGain).connect(out);
-    nodes.push(wind, lfo);
-    // Pad: a soft major-seventh chord through a low-pass.
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 900;
-    const padGain = ctx.createGain();
-    padGain.gain.value = 0.035;
-    lp.connect(padGain).connect(out);
-    [196, 246.94, 293.66, 369.99].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      o.type = i % 2 ? 'sine' : 'triangle';
-      o.frequency.value = f;
-      o.detune.value = (i - 1.5) * 4;
-      o.connect(lp);
-      nodes.push(o);
-    });
-    nodes.forEach((n) => n.start());
-    // Chimes: random pentatonic pings.
-    const scale = [784, 880, 987.77, 1174.66, 1318.51, 1567.98];
-    const cancel = this.every(1400, 3800, () => {
-      const f = scale[Math.floor(Math.random() * scale.length)];
-      this.tone(f, 1.6, 'sine', 0.05, 0, undefined, out);
-      this.tone(f * 2.01, 0.8, 'sine', 0.012, 0, undefined, out);
-    });
+    lfo.frequency.value = 0.07;
+    const amt = ctx.createGain();
+    amt.gain.value = 220;
+    lfo.connect(amt).connect(bp.frequency);
+    wind.connect(bp).connect(wg).connect(out);
+    wind.start();
+    lfo.start();
     return () => {
-      cancel();
-      nodes.forEach((n) => this.safeStop(n));
+      stopMusic();
+      this.safeStop(wind);
+      this.safeStop(lfo);
       out.disconnect();
     };
   }
 
+  /** Level 2, the Terms: calm lo-fi chords, a soft clock and rare quiet typewriter taps. */
   private officeLoop(out: GainNode): () => void {
     const ctx = this.ctx!;
-    const nodes: AudioScheduledSourceNode[] = [];
-    // Fluorescent hum.
-    [60, 120, 180].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      o.frequency.value = f;
-      const g = ctx.createGain();
-      g.gain.value = [0.035, 0.018, 0.006][i];
-      o.connect(g).connect(out);
-      nodes.push(o);
+    const stopMusic = this.ambient(out, {
+      // Dm9, G13, Cmaj9, Am9
+      chords: [[50, 57, 60, 64], [43, 53, 57, 59], [48, 55, 59, 62], [45, 52, 55, 59]],
+      chordSec: 7,
+      wave: 'triangle',
+      cutoff: 950,
+      padGain: 0.02,
+      melody: [69, 72, 74, 76, 77, 81],
+      melodyEvery: [2600, 6000],
+      melodyGain: 0.032,
+      melodyWave: 'triangle',
     });
-    // Room tone.
+    // Gentle room tone instead of an electrical hum.
     const room = this.noiseSource();
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 350;
+    lp.frequency.value = 260;
     const rg = ctx.createGain();
-    rg.gain.value = 0.05;
+    rg.gain.value = 0.02;
     room.connect(lp).connect(rg).connect(out);
-    nodes.push(room);
-    nodes.forEach((n) => n.start());
-    // Clock tick-tock, once a second.
+    room.start();
     let tock = false;
     const cancelClock = this.every(1000, 1000, () => {
       tock = !tock;
-      this.click(tock ? 2600 : 3200, 0.02, 0.025, out);
+      this.click(tock ? 1700 : 2000, 0.02, 0.009, out);
     });
-    // Distant typewriter bursts.
-    const cancelType = this.every(2200, 5200, () => {
-      const n = 3 + Math.floor(Math.random() * 6);
-      for (let i = 0; i < n; i++) this.click(1800 + Math.random() * 900, 0.025, 0.03, out, i * (0.08 + Math.random() * 0.06));
-      this.tone(1400, 0.15, 'triangle', 0.01, n * 0.1, undefined, out);
+    const cancelType = this.every(7000, 13000, () => {
+      const n = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) this.click(1500 + Math.random() * 500, 0.02, 0.01, out, i * (0.11 + Math.random() * 0.05));
     });
     return () => {
+      stopMusic();
       cancelClock();
       cancelType();
-      nodes.forEach((n) => this.safeStop(n));
+      this.safeStop(room);
       out.disconnect();
     };
   }
 
+  /** Level 3, the tunnel: dreamy minor chords, a soft low hum and musical drips with echo. */
   private tunnelLoop(out: GainNode): () => void {
     const ctx = this.ctx!;
-    const nodes: AudioScheduledSourceNode[] = [];
-    // Echo send.
     const delay = ctx.createDelay(1.5);
-    delay.delayTime.value = 0.42;
+    delay.delayTime.value = 0.45;
     const fb = ctx.createGain();
-    fb.gain.value = 0.38;
+    fb.gain.value = 0.32;
     const wet = ctx.createGain();
-    wet.gain.value = 0.5;
+    wet.gain.value = 0.4;
     delay.connect(fb).connect(delay);
     delay.connect(wet).connect(out);
-    // Low drone: two slightly detuned saws in a dark low-pass.
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 260;
-    const dg = ctx.createGain();
-    dg.gain.value = 0.05;
-    lp.connect(dg).connect(out);
-    [55, 55.35, 82.4].forEach((f) => {
-      const o = ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.value = f;
-      o.connect(lp);
-      nodes.push(o);
+    const stopMusic = this.ambient(out, {
+      // Am(add9), Fmaj7, Cmaj7, Em7
+      chords: [[45, 52, 57, 59], [41, 48, 52, 57], [36, 43, 52, 55], [40, 47, 50, 55]],
+      chordSec: 9,
+      wave: 'sine',
+      cutoff: 850,
+      padGain: 0.026,
+      melody: [69, 72, 74, 76, 79],
+      melodyEvery: [3500, 7500],
+      melodyGain: 0.028,
     });
-    nodes.forEach((n) => n.start());
-    // Water drips with echo.
-    const cancelDrip = this.every(700, 2400, () => {
-      const f = 900 + Math.random() * 700;
-      this.tone(f, 0.12, 'sine', 0.07, 0, f * 0.4, out, delay);
-    });
-    // Occasional distant crawling scrape.
-    const cancelEcho = this.every(5000, 9000, () => {
-      this.noiseHit(0.6, 'bandpass', 700, 0.03, 300, out, delay);
+    const sub = ctx.createOscillator();
+    sub.frequency.value = 55;
+    const sg = ctx.createGain();
+    sg.gain.value = 0.018;
+    sub.connect(sg).connect(out);
+    sub.start();
+    // Drips tuned to A minor pentatonic so they sound like part of the music.
+    const drips = [81, 84, 86, 88, 91];
+    const cancelDrip = this.every(1200, 3200, () => {
+      const f = this.hz(drips[Math.floor(Math.random() * drips.length)]);
+      this.tone(f, 0.2, 'sine', 0.035, 0, f * 0.85, out, delay);
     });
     return () => {
+      stopMusic();
       cancelDrip();
-      cancelEcho();
-      nodes.forEach((n) => this.safeStop(n));
+      this.safeStop(sub);
       out.disconnect();
       delay.disconnect();
     };
   }
 
-  /** Faint heartbeat under the music in the last 30 seconds. */
+  /** Soft heartbeat under the music in the last 30 seconds. */
   setUrgency(on: boolean) {
     if (on && this.heartbeat === null && this.ctx) {
       const beat = () => {
         if (!this.live) return;
-        this.tone(70, 0.14, 'sine', 0.22, 0, 42);
-        this.tone(64, 0.12, 'sine', 0.16, 0.22, 40);
+        this.tone(68, 0.16, 'sine', 0.12, 0, 44);
+        this.tone(62, 0.14, 'sine', 0.09, 0.24, 42);
       };
       beat();
-      this.heartbeat = window.setInterval(beat, 850);
+      this.heartbeat = window.setInterval(beat, 900);
     } else if (!on && this.heartbeat !== null) {
       window.clearInterval(this.heartbeat);
       this.heartbeat = null;
