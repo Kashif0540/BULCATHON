@@ -17,6 +17,8 @@ export function StatsLine({ stats }: { stats: Stats }) {
   );
 }
 
+const stateBest = (s: Stats) => (s.bestTimeMs !== null ? ` · Best ${formatClock(s.bestTimeMs)} · Escapes ${s.escapes}/${s.plays}` : '');
+
 interface SettingsProps {
   settings: Settings;
   onSettings: (s: Settings) => void;
@@ -55,45 +57,47 @@ export function StartScreen(props: SettingsProps & { stats: Stats; onStart: () =
   return (
     <div className="overlay overlay-start">
       <Dialog labelledBy="start-title" className="card card-start" initialFocus=".btn-start">
-        <p className="eyebrow">NeverClose · 1 tab open</p>
         <h1 id="start-title" className="title">
           The Last Tab
         </h1>
-        <div className="story">
-          <p>You opened one tab too many. Now only one is left: "New Tab", inside a browser called NeverClose.</p>
-          <p>It will not close. Every exit loops back to the same page.</p>
-          <p>The internet traps you by making you chase things. Maybe the way out is to stop.</p>
-        </div>
-        <p className="goal">
-          <strong>Goal:</strong> clear 3 linked levels. Levels 1 and 2 each give you a fragment. Use <em>both</em> fragments in Level 3 to escape.
-        </p>
+        <p className="lede">The last tab won't close. Every exit leads back here.</p>
+
+        <ol className="goal-steps" aria-label="Goal">
+          <li>
+            <span aria-hidden="true">🧩</span> 3 levels
+          </li>
+          <li>
+            <span aria-hidden="true">🔑</span> 2 fragments
+          </li>
+          <li>
+            <span aria-hidden="true">🚪</span> 1 way out
+          </li>
+        </ol>
+
         <p className="rule" role="note">
-          ⏱ You have <strong>05:00</strong>. The clock starts when you press Start and does not stop, even if you leave the page.
+          <span aria-hidden="true">⏱</span> <strong>05:00</strong>. Starts when you press Start, and never stops.
         </p>
-        <div className="controls">
-          <div>
-            <h2>🖱 Desktop</h2>
-            <ul>
-              <li>Click, or drag where it makes sense</li>
-              <li>Keyboard: Tab, Enter, arrow keys</li>
-              <li>
-                <kbd>H</kbd> hint · <kbd>D</kbd> dark mode · <kbd>N</kbd> notebook · <kbd>M</kbd> mute
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h2>📱 Mobile</h2>
-            <ul>
-              <li>Tap everything. Dragging is never required.</li>
-              <li>Tools are in the bottom bar.</li>
-              <li>🎒 holds your fragments and notebook.</li>
-            </ul>
-          </div>
-        </div>
-        <SettingsRow {...props} />
+
+        <p className="controls-line">
+          Tap or click anything. Keys: <kbd>H</kbd> hint · <kbd>D</kbd> dark · <kbd>N</kbd> notebook · <kbd>M</kbd> mute
+        </p>
+
         <button type="button" className="btn btn-primary btn-start" onClick={props.onStart}>
           Start <span aria-hidden="true">▶</span>
         </button>
+
+        <details className="more">
+          <summary>How to play &amp; settings</summary>
+          <ul className="more-list">
+            <li>Levels 1 and 2 each give you a fragment. Use both in Level 3.</li>
+            <li>Stuck? 💡 Hint nudges you without giving the answer.</li>
+            <li>Clues you find are saved in the 📓 notebook (🎒 on mobile).</li>
+            <li>Phones: tools are in the bottom bar. Dragging is never required.</li>
+            <li>Keyboard: Tab, Enter and arrow keys work everywhere.</li>
+          </ul>
+          <SettingsRow {...props} />
+        </details>
+
         <StatsLine stats={props.stats} />
       </Dialog>
     </div>
@@ -137,7 +141,7 @@ export function WinScreen({ onRestart }: { onRestart: () => void }) {
         <div className="rain" />
       </div>
       <Dialog labelledBy="win-title" className="card card-win">
-        <p className="eyebrow">You escaped · {ending.title}</p>
+        <p className="eyebrow">You escaped</p>
         <h1 id="win-title" className="title">
           {ending.title}
         </h1>
@@ -152,21 +156,35 @@ export function WinScreen({ onRestart }: { onRestart: () => void }) {
             <span className="times-value">{formatClock(left)}</span>
           </div>
         </div>
+
         <h2 className="recap-title">How you escaped</h2>
-        <p className="recap">
-          You stopped chasing the ✕ and built a garden. The butterflies gave you <FlowerSequence ids={a} size="sm" /> ({sym(a)}).{' '}
-          {run.l2.inkSeen ? 'You read the Terms in the dark' : 'You read the Terms'}, warmed the {puzzle.ink.topic} clause and found "{puzzle.ink.phrase}". Behind
-          the poster, you followed <FlowerSequence ids={puzzle.route} size="sm" arrows /> ({sym(puzzle.route)}) through the pipes and out into the rain. The last tab
-          finally closed.
-        </p>
-        <p className="muted small">
-          Hints used: {hints} · Wrong attempts: {wrong}
-          {run.l3.floods > 0 ? ` · Floods survived: ${run.l3.floods}` : ''}
-        </p>
+        <ol className="recap" aria-label={`How you escaped: garden gave ${sym(a)}; the ${puzzle.ink.topic} clause gave ${puzzle.ink.phrase}; pipes ${sym(puzzle.route)}.`}>
+          <li>
+            <span className="recap-icon" aria-hidden="true">🦋</span>
+            <span className="recap-text">Stopped chasing, grew the garden</span>
+            <FlowerSequence ids={a} size="sm" />
+          </li>
+          <li>
+            <span className="recap-icon" aria-hidden="true">🍋</span>
+            <span className="recap-text">
+              {run.l2.inkSeen ? 'Read the Terms in the dark' : 'Read the Terms'}, warmed “{puzzle.ink.topic}”
+            </span>
+            <span className="ink-word">{puzzle.ink.phrase}</span>
+          </li>
+          <li>
+            <span className="recap-icon" aria-hidden="true">🪨</span>
+            <span className="recap-text">Followed the pipes backwards</span>
+            <FlowerSequence ids={puzzle.route} size="sm" arrows />
+          </li>
+        </ol>
+
         <button type="button" className="btn btn-primary" onClick={onRestart}>
           Restart <span aria-hidden="true">↻</span>
         </button>
-        <StatsLine stats={state.stats} />
+        <p className="stats muted">
+          Hints {hints} · Wrong turns {wrong}
+          {stateBest(state.stats)}
+        </p>
       </Dialog>
     </div>
   );
