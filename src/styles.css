@@ -1581,20 +1581,31 @@ kbd {
 .sign-label {
   font-weight: 700;
 }
+.sign {
+  grid-template-columns: minmax(0, 1fr);
+}
 .sign-row {
   display: flex;
   gap: 8px;
+  min-width: 0;
+}
+.sign-row .btn {
+  flex: none;
 }
 .sign-input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   min-height: 48px;
   padding: 0 14px;
   border-radius: 12px;
   border: 2px solid var(--border);
   background: var(--card);
-  font-family: 'Brush Script MT', 'Segoe Script', cursive, var(--serif);
-  font-size: 1.3rem;
+  font-family: var(--font);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text);
 }
 .btn-accept {
   background: #2f6fde;
