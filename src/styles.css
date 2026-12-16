@@ -32,7 +32,12 @@
   --paper-ink: #24211b;
   --warmed-bg: #fff0a6;
   --warmed-ink: #2b2400;
-  --scorch: #6b3410;
+  --scorch: #5a2a0a;
+  --scorch-tile: #f4e4c6;
+  --scorch-edge: #c99a62;
+  --scorch-badge: #5a2a0a;
+  --scorch-badge-ink: #ffffff;
+  --scorch-ring: var(--paper);
   --ink-amber: #8a5200;
   --radius: 14px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -65,7 +70,11 @@
   --paper-ink: #dcdfe6;
   --warmed-bg: #4d4413;
   --warmed-ink: #fff3c2;
-  --scorch: #e39a5f;
+  --scorch: #f2ac6e;
+  --scorch-tile: #2c2119;
+  --scorch-edge: #7a5233;
+  --scorch-badge: #f2ac6e;
+  --scorch-badge-ink: #1a1008;
   --ink-amber: #f2b65c;
   color-scheme: dark;
 }
@@ -1509,31 +1518,57 @@ kbd {
   letter-spacing: 0.02em;
   animation: ink-in 1.6s ease both;
 }
+/* Scorched letters: one tile per letter, its order number in a clear badge.
+   Contrast: letter on tile ≥ 8:1, badge number ≥ 9:1, in both themes. */
 .scorch-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  margin-top: 10px !important;
+  gap: 14px 12px;
+  margin: 16px 0 4px !important;
+  padding-top: 8px;
 }
 .scorch {
-  font-family: var(--serif);
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: var(--scorch);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 3.1rem;
+  border-radius: 10px;
+  background: var(--scorch-tile);
+  border: 2px solid var(--scorch-edge);
+  box-shadow: inset 0 0 10px rgba(90, 40, 5, 0.18);
+}
+.scorch-row.is-animated .scorch {
   animation: scorch-in 0.6s ease both;
   animation-delay: calc(var(--k, 0) * 0.08s);
 }
-.scorch sup {
-  font-size: 0.8rem;
+.scorch-char {
+  font-family: var(--serif);
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--scorch);
+}
+.scorch-num {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
   font-family: var(--font);
-  margin-left: 1px;
-  color: var(--paper-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--scorch-badge);
+  color: var(--scorch-badge-ink);
+  box-shadow: 0 0 0 2px var(--scorch-ring);
 }
-.note .scorch {
-  font-size: 1.4rem;
-}
-.note .scorch sup {
-  color: var(--text);
+.note .scorch-row {
+  --scorch-ring: var(--chrome-2);
 }
 
 .sign {
@@ -1751,13 +1786,18 @@ kbd {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 22px;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-family: 'Courier New', monospace;
   font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: rgba(236, 230, 214, 0.78);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #f1ead6;
+  background: rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
 }
 .poster {
   position: relative;
@@ -1865,7 +1905,7 @@ kbd {
   gap: 8px;
   padding: 6px 10px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #25242a;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .carry-label {
@@ -1953,6 +1993,15 @@ kbd {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 0;
+}
+/* Keep every piece of tunnel text above the dripping water. */
+.tunnel > :not(.drips):not(.flood) {
+  position: relative;
+  z-index: 1;
+}
+.tunnel > .flood {
+  z-index: 2;
 }
 .drip {
   position: absolute;
@@ -1961,7 +2010,7 @@ kbd {
   width: 4px;
   height: 10px;
   border-radius: 2px 2px 4px 4px;
-  background: rgba(150, 200, 255, 0.6);
+  background: rgba(150, 200, 255, 0.35);
   animation: drip 2.6s linear infinite;
   animation-delay: calc(var(--d) * 0.43s);
 }

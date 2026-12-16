@@ -2,6 +2,7 @@ import { TOPIC_CLAUSE, type NoteId } from '../game/state';
 import { FragmentsTray } from './Chrome';
 import { Dialog } from './Dialog';
 import { useGame } from './GameContext';
+import { ScorchedLetters } from './ScorchedLetters';
 import { WingPlan } from './WingPlan';
 
 /** 📓 Every clue the player has uncovered, plus the fragments. Bottom sheet on mobile. */
@@ -30,14 +31,8 @@ export function Notebook({ onClose }: { onClose: () => void }) {
         return (
           <li key={id} className="note">
             <h3>🔥 Scorched letters</h3>
-            <p className="scorch-row" aria-label={`Letters with their numbers: ${puzzle.ink.letters.map((l) => `${l.char} ${l.order}`).join(', ')}`}>
-              {puzzle.ink.letters.map((l, i) => (
-                <span key={i} className="scorch" aria-hidden="true">
-                  {l.char}
-                  <sup>{l.order}</sup>
-                </span>
-              ))}
-            </p>
+            <p className="note-sub">Read them in number order.</p>
+            <ScorchedLetters letters={puzzle.ink.letters} />
           </li>
         );
       case 'tunnel':

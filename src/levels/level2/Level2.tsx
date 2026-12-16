@@ -3,6 +3,7 @@ import { TOPIC_CLAUSE } from '../../game/state';
 import { Dialog } from '../../ui/Dialog';
 import { useGame } from '../../ui/GameContext';
 import { useSubmitLock } from '../../ui/hooks';
+import { ScorchedLetters } from '../../ui/ScorchedLetters';
 
 const CLAUSES: { title: string; body: string }[] = [
   {
@@ -129,16 +130,7 @@ export function Level2() {
                       <span aria-hidden="true">🍋</span> This agreement was written in lemon juice. Some clauses only appear in the dark.
                     </p>
                   )}
-                  {revealedHere && (
-                    <p className="scorch-row" aria-label={`Scorched letters with numbers: ${puzzle.ink.letters.map((l) => `${l.char} ${l.order}`).join(', ')}`}>
-                      {puzzle.ink.letters.map((l, k) => (
-                        <span key={k} className="scorch" style={{ ['--k' as string]: k }} aria-hidden="true">
-                          {l.char}
-                          <sup>{l.order}</sup>
-                        </span>
-                      ))}
-                    </p>
-                  )}
+                  {revealedHere && <ScorchedLetters letters={puzzle.ink.letters} animate />}
                 </li>
                 {run.dark && n === puzzle.ink.afterClause && (
                   <li className="ink-line" aria-label="Hidden ink">

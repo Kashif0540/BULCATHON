@@ -405,7 +405,7 @@ function puzzleAction(state: GameState, action: Action): GameState {
         return {
           ...state,
           run: { ...run, l2: { ...run.l2, revealed: true }, notebook: addNote(run, 'inkLetters') },
-          feedback: msg(state, `Scorched brown letters rise out of the ${puzzle.ink.topic} clause, each with a small number. Saved to your notebook.`, 'success'),
+          feedback: msg(state, `Scorched brown letters rise out of the ${puzzle.ink.topic} clause, each with a numbered badge. Saved to your notebook.`, 'success'),
         };
       }
       const warmed = run.l2.warmed.includes(action.clause) ? run.l2.warmed : [...run.l2.warmed, action.clause];
