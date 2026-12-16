@@ -141,6 +141,11 @@ export default function App() {
     if (run.level !== p.level) audio.play('click');
   }, [run]);
 
+  // Each level starts scrolled to the top (the Terms page is long).
+  useEffect(() => {
+    document.querySelector('.viewport')?.scrollTo({ top: 0 });
+  }, [run.level, run.id]);
+
   const sfx = useCallback((s: Sfx) => audio.play(s), []);
   const say = useCallback((text: string) => dispatch({ type: 'FEEDBACK', text }), []);
 

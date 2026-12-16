@@ -10,7 +10,7 @@ The internet traps you by making you chase things. You escape by **stopping, loo
 |---|---|---|---|---|
 | 1 | `neverclose://newtab`: The New Tab | Observe (stop chasing), then **arrange** flowers in a 3×3 garden | *Stop chasing* | **Fragment A: Wing Code**, an ordered sequence of 4 symbols |
 | 2 | `neverclose://terms`: Terms & Conditions | Hidden **reveal** (dark mode + heat), then **decode** an ordered message | *Read the fine print* | **Fragment B: The Ink**, a word that means "reverse the order" |
-| 3 | `neverclose://wall`: The Wall | Spatial exploration (peel a poster) + **route-finding** with both fragments | *Patience, and use what you carry* | The way out |
+| 3 | `neverclose://wall`: The Wall | **Search** a cluttered wall for the one loose poster, then **route-finding** with both fragments | *Patience, and use what you carry* | The way out |
 
 No login, no payment, no backend. Everything (art, music and sound) is original and generated in code.
 
@@ -135,7 +135,7 @@ Open two browser windows before the demo:
 2. **(0:20) Level 1.** Click the tab's ✕ and it becomes a butterfly. Try to catch it 3 times ("You'll never catch me like that"). Stop moving. It lands and opens its wings to show the plan, saved to 📓.
 3. **(0:50) Wrong answer.** Plant only one flower and press *Let it grow*: "1 of 4 flowers are where the butterfly remembers." **Recover** by planting the rest. Butterflies land in order and give Fragment A.
 4. **(1:30) Level 2.** Press *Accept All* (it's a trap and scrolls you back). Read the 🍋 footnote and toggle 🌙 to reveal the ink. Use 🖍 on the right clause, read the numbered letters, and sign. Show one wrong signature first if time allows.
-5. **(2:30) Level 3.** Peel the poster corner and read the stone clue. **Explain one rule:** "Fragment B says *reverse*, so the route is Fragment A backwards. Each junction also offers the forward-order pipe as a trap." Optionally show a flood, then escape. The win screen shows the recap and ending title, and the clock is stopped.
+5. **(2:30) Level 3.** Search the cluttered wall: poke the clock or a glued poster (they don't move), then find the loose corner on *Starlight Parade*, peel it and read the stone clue. **Explain one rule:** "Fragment B says *reverse*, so the route is Fragment A backwards. Each junction also offers the forward-order pipe as a trap." Optionally show a flood, then escape. The win screen shows the recap and ending title, and the clock is stopped.
 6. **(3:30) Restart.** Show the clock back at 05:00 (not running), fragments 🔒 and levels relocked.
 7. **(3:50) Timeout.** Switch to Window B, which hits 00:00 and shows the timeout screen. Show that the controls are disabled, then press Restart.
 8. **(4:20) Improvement we tested.** Show `PROCESS.md`: the mobile toast that blocked "Let it grow", how we found it and how we verified the fix.

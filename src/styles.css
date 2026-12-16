@@ -1586,16 +1586,182 @@ kbd {
   max-width: 760px;
   margin: 0 auto;
 }
-.poster-zone {
+/* Cluttered wall: the player has to find the one poster that isn't stuck down. */
+.wall-scene {
+  position: relative;
+  padding: 6px 0 12px;
+}
+.wall-scene::after {
+  /* light switch: dims the whole wall */
+  content: '';
+  position: absolute;
+  inset: -40px -16px;
+  background: rgba(5, 6, 10, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 2;
+}
+.wall-scene.lights-off::after {
+  opacity: 1;
+}
+.graffiti {
+  position: absolute;
+  right: 4%;
+  top: 46%;
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: clamp(2.4rem, 9vw, 4.5rem);
+  letter-spacing: 0.08em;
+  color: rgba(214, 69, 90, 0.32);
+  transform: rotate(-9deg);
+  pointer-events: none;
+  user-select: none;
+}
+.wall-grid {
   position: relative;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 128px;
+  grid-auto-flow: row dense;
+  gap: 16px 14px;
+  align-items: center;
   justify-items: center;
-  gap: 12px;
-  padding-top: 8px;
+}
+.wall-item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.wall-poster {
+  grid-row: span 2;
+  grid-template-rows: 1fr auto;
+  gap: 4px;
+}
+.wall-pair {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.wall-obj {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+.wall-obj:disabled {
+  opacity: 1;
+}
+.obj-clock {
+  width: 96px;
+  height: 96px;
+}
+.obj-clock svg,
+.obj-vent svg,
+.obj-switch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.obj-frame {
+  width: 122px;
+  height: 92px;
+  padding: 7px;
+  background: linear-gradient(135deg, #8a5a2b, #5e3b1a);
+  transform: rotate(-7deg);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.obj-frame.is-straight {
+  transform: rotate(0deg);
+}
+.frame-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center 70%;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+.obj-flyer {
+  width: 112px;
+  min-height: 118px;
+  padding: 6px 6px 0;
+  background: #f6f3ea;
+  color: #1f1d19;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(4deg);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.flyer-head {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #b3261e;
+}
+.flyer-x {
+  font-size: 1.9rem;
+  line-height: 1.05;
+  font-weight: 800;
+}
+.flyer-sub {
+  font-size: 0.6rem;
+  line-height: 1.2;
+}
+.flyer-tabs {
+  display: flex;
+  width: calc(100% + 12px);
+  margin-top: 5px;
+  border-top: 1px dashed #8d887b;
+}
+.flyer-tabs span {
+  flex: 1;
+  font-size: 0.55rem;
+  padding: 4px 0;
+  border-right: 1px dashed #8d887b;
+  writing-mode: vertical-rl;
+}
+.obj-vent {
+  width: 116px;
+  height: 78px;
+}
+.obj-note {
+  width: 76px;
+  height: 76px;
+  padding: 8px 6px;
+  background: #ffe76a;
+  color: #3b3200;
+  font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  transform: rotate(-6deg);
+  border-radius: 2px;
+}
+.obj-switch {
+  width: 44px;
+  height: 70px;
+}
+.scribble {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(236, 230, 214, 0.78);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 .poster {
   position: relative;
-  width: min(260px, 70vw);
+  width: min(150px, 100%);
   transform-origin: 0% 0%;
   transform: rotate(calc(var(--peel, 0) * -7deg)) translate(calc(var(--peel, 0) * -18px), calc(var(--peel, 0) * -22px));
   transition: transform 0.25s ease, opacity 0.8s ease;
@@ -1606,6 +1772,19 @@ kbd {
   opacity: 0;
   transition: transform 0.85s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.85s ease;
 }
+.poster-glued {
+  transform: none;
+}
+.poster-face {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.poster-face:disabled {
+  opacity: 1;
+}
 .poster-art {
   display: block;
   width: 100%;
@@ -1613,10 +1792,10 @@ kbd {
 }
 .corner {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 64px;
-  height: 64px;
+  right: -8px;
+  bottom: -8px;
+  width: 48px;
+  height: 48px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -1627,27 +1806,30 @@ kbd {
   position: absolute;
   inset: 8px;
   border-radius: 10px;
-  transform: scale(calc(1 + var(--peel, 0) * 0.8));
+  transform: scale(calc(1 + var(--peel, 0) * 1.6));
   transform-origin: 100% 100%;
-  background: linear-gradient(135deg, transparent 50%, rgba(245, 233, 212, 0.55) 50%);
-}
-.tally {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #e9e4d6;
-  align-self: end;
-  justify-self: end;
-  margin-right: max(0px, calc(50% - 170px));
-}
-.scratched {
-  font-family: 'Courier New', monospace;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  /* Invisible until the corner is actually pulled: nothing gives the poster away. */
+  opacity: calc(var(--peel, 0) * 2);
+  background: linear-gradient(135deg, transparent 50%, rgba(245, 233, 212, 0.75) 50%);
 }
 .btn-peel {
-  min-width: 160px;
+  position: absolute;
+  z-index: 3;
+  bottom: 30px;
+  min-width: 110px;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+@media (min-width: 760px) {
+  .wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 150px;
+    gap: 22px 20px;
+  }
+  .poster {
+    width: min(170px, 100%);
+  }
 }
 
 .tunnel {

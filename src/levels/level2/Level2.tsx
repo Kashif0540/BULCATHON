@@ -182,7 +182,7 @@ export function Level2() {
             <p className="eyebrow">Fragment B earned: The Ink</p>
             <p className="center ink-word big">{run.fragments.b}</p>
             <h2 id="close-terms">The Terms tab closes… and you are back on New Tab.</h2>
-            <p className="muted">Of course you are. But something is different: there is a poster on the wall.</p>
+            <p className="muted">Of course you are. But something is different: the page has become an old wall, covered in clutter.</p>
             <button type="button" className="btn btn-primary" onClick={() => dispatch({ type: 'ADVANCE', now: Date.now() })}>
               Look at the wall <span aria-hidden="true">→</span>
             </button>

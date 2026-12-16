@@ -20,7 +20,7 @@ export function objectiveFor(run: RunState): string {
       if (!run.l2.solved) return 'Sign with the word the ink spells, in numbered order.';
       return 'Signed. Continue.';
     case 3:
-      if (!run.l3.peeled) return 'Look closely at the poster on the wall.';
+      if (!run.l3.peeled) return 'Search the wall. Something here isn’t quite what it seems.';
       return `Crawl the tunnel: pick the right pipe at each junction (${Math.min(run.l3.junction + 1, 4)} / 4).`;
   }
 }

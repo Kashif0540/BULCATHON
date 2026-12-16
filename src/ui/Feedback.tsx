@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { HINTS } from '../game/state';
+import { hintFor } from '../game/state';
 import { useGame } from './GameContext';
 
 /** Shared feedback line. Also the aria-live region for every game message. */
@@ -32,19 +32,20 @@ export function FeedbackBar() {
 export function HintPanel() {
   const { state, dispatch } = useGame();
   if (state.hintOpen === null) return null;
+  const text = hintFor(state.hintOpen, state.run);
   return (
     <div className="hint" role="note" aria-label="Hint">
       <span className="hint-icon" aria-hidden="true">
         💡
       </span>
       <p>
-        <strong>Hint:</strong> {HINTS[state.hintOpen]}
+        <strong>Hint:</strong> {text}
       </p>
       <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: 'CLOSE_HINT' })} aria-label="Close hint">
         ✕
       </button>
       <span className="sr-only" aria-live="polite">
-        Hint: {HINTS[state.hintOpen]}
+        Hint: {text}
       </span>
     </div>
   );

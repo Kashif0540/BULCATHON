@@ -105,6 +105,16 @@ export const HINTS: Record<Level, string> = {
   3: 'You already carry everything you need. Read both fragments together.',
 };
 
+/**
+ * The hint for the player's current situation. Level 3 has two stages: before the
+ * poster is found the hint points at the wall, afterwards at the fragments.
+ * Neither gives the answer away.
+ */
+export function hintFor(level: Level, run: RunState): string {
+  if (level === 3 && !run.l3.peeled) return 'Not everything on this wall is stuck down properly. Check the edges and corners.';
+  return HINTS[level];
+}
+
 export const EMPTY_STATS: Stats = { plays: 0, escapes: 0, bestTimeMs: null, lastEnding: null };
 
 export function freshRun(seed: string, runId: string): RunState {
@@ -377,7 +387,7 @@ function puzzleAction(state: GameState, action: Action): GameState {
         return { ...state, run: next, hintOpen: null, feedback: msg(state, 'Level 2: Terms & Conditions. Read carefully before you sign.') };
       }
       if (run.level === 2 && run.l2.solved) {
-        return { ...state, run: { ...run, level: 3, tool: 'none' }, hintOpen: null, feedback: msg(state, 'Level 3: back on New Tab. There is a poster on the wall now.') };
+        return { ...state, run: { ...run, level: 3, tool: 'none' }, hintOpen: null, feedback: msg(state, 'Level 3: back on New Tab. But the page has turned into a wall, and it is covered in clutter.') };
       }
       return state;
     }

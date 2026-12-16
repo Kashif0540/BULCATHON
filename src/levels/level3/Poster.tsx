@@ -47,8 +47,8 @@ export function PosterArt() {
         <path d="M150 20 l18 12" />
       </g>
       {/* curled corner */}
-      <path d="M240 280 L240 330 L190 330 Z" fill="#2a2433" />
-      <path d="M190 330 Q214 300 240 280 Q222 312 190 330 Z" fill="url(#pCurl)" />
+      <path d="M240 302 L240 330 L212 330 Z" fill="#2a2433" />
+      <path d="M212 330 Q226 314 240 302 Q230 321 212 330 Z" fill="url(#pCurl)" />
     </svg>
   );
 }

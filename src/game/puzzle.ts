@@ -47,6 +47,8 @@ export interface Puzzle {
   route: FlowerId[];
   /** 4 junctions x 3 pipes, in display order. */
   junctions: FlowerId[][];
+  /** Level 3: which of the three poster spots on the wall holds the loose poster (0-2). */
+  wall: { posterSlot: number };
 }
 
 const cache = new Map<string, Puzzle>();
@@ -101,6 +103,8 @@ export function generatePuzzle(seed: string): Puzzle {
     ink: { topic, phrase, word, letters, afterClause },
     route,
     junctions,
+    // Drawn last so adding it did not change any earlier answer for existing seeds.
+    wall: { posterSlot: randInt(rng, 3) },
   };
   cache.set(seed, puzzle);
   if (cache.size > 50) cache.delete(cache.keys().next().value as string);
