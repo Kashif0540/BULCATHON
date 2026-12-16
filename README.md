@@ -35,7 +35,7 @@ npm run preview    # serve dist/ at http://localhost:4173
 
 `vite.config.ts` sets `base: './'`, so the build works from any sub-path.
 
-- **GitHub Pages:** push to `main`. `.github/workflows/deploy.yml` builds, tests and publishes `dist/` (enable *Settings → Pages → Source: GitHub Actions*).
+- **GitHub Pages (live):** https://kashif0540.github.io/BULCATHON/. Every push to `main` runs `.github/workflows/deploy.yml`, which installs, tests, builds and force-pushes `dist/` to the `gh-pages` branch. Pages serves that branch (*Settings → Pages → Deploy from a branch → `gh-pages` / root*).
 - **Netlify:** build command `npm run build`, publish directory `dist`.
 - **Vercel:** framework preset *Vite*, output `dist`.
 - **Anywhere else:** upload the contents of `dist/`.
