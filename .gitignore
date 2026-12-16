@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.vite
+coverage
+playtest-shots
+
+# Private: send to judges only. Never commit or deploy.
+SOLUTION_KEY.md
