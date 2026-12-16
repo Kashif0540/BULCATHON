@@ -559,13 +559,21 @@ button:disabled {
 
 /* ---------------------------------------------------------------- viewport */
 
-.viewport {
+/* The stage holds a fixed backdrop (Level 1 meadow) with the scrolling page on top. */
+.stage-wrap {
   position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+.viewport {
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  background: var(--page);
+  background: transparent;
   transition: opacity 1.2s ease;
 }
 .viewport:focus {
@@ -1004,31 +1012,69 @@ kbd {
 /* ---------------------------------------------------------------- level 1 */
 
 .level-1 {
-  background: #e2e2e2;
+  background: transparent;
   color: #1d1f24;
 }
 [data-theme='dark'] .level-1 {
-  background: #1d1f24;
   color: var(--text);
 }
-.l1-colour {
+
+/* Meadow backdrop: a wilted grey copy underneath, the full-colour copy fades in on top. */
+.meadow {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  opacity: var(--bloom, 0);
-  transition: opacity 1.2s ease;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(255, 186, 214, 0.75), transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(255, 226, 140, 0.7), transparent 45%),
-    radial-gradient(circle at 50% 90%, rgba(150, 230, 170, 0.8), transparent 55%),
-    linear-gradient(180deg, #e8f6ff, #f3ffe9);
 }
-[data-theme='dark'] .l1-colour {
-  background:
-    radial-gradient(circle at 15% 20%, rgba(170, 70, 120, 0.45), transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(170, 140, 40, 0.4), transparent 45%),
-    radial-gradient(circle at 50% 90%, rgba(40, 140, 80, 0.5), transparent 55%),
-    linear-gradient(180deg, #14202a, #162319);
+.meadow-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.4s ease;
+}
+.meadow-wilted {
+  filter: grayscale(0.92) brightness(1.02) contrast(0.85);
+}
+.meadow-land {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+.meadow-grass {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: -6px;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  transform-origin: 50% 100%;
+}
+.meadow-grass-back {
+  height: 90px;
+  background-size: 300px 90px;
+  opacity: 0.85;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+.meadow-grass-front {
+  height: 120px;
+  background-size: 400px 120px;
+  background-position: 130px bottom;
+  animation: sway 4.5s ease-in-out -2s infinite alternate;
+}
+.meadow-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 16, 40, 0.78), rgba(8, 14, 24, 0.7));
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+[data-theme='dark'] .meadow-night {
+  opacity: 1;
+}
+@keyframes sway {
+  from { transform: skewX(-2.5deg); }
+  to { transform: skewX(2.5deg); }
 }
 
 .l1-hero {
@@ -1045,11 +1091,12 @@ kbd {
   padding: 0 18px;
   border-radius: 999px;
   border: 1px solid #b9bcc2;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.9);
   color: #4a4f58;
+  box-shadow: 0 4px 14px rgba(20, 40, 30, 0.12);
 }
 [data-theme='dark'] .searchbar {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(18, 21, 28, 0.88);
   border-color: var(--border);
   color: var(--muted);
 }
@@ -1069,12 +1116,13 @@ kbd {
   gap: 2px;
   border-radius: 14px;
   border: 1px solid #c3c5ca;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.82);
   padding: 6px 4px;
   color: inherit;
+  box-shadow: 0 4px 14px rgba(20, 40, 30, 0.1);
 }
 [data-theme='dark'] .bookmark {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(18, 21, 28, 0.85);
   border-color: var(--border);
 }
 .bookmark-icon {
@@ -1099,11 +1147,12 @@ kbd {
 .tip {
   border-radius: 16px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid #c3c5ca;
+  box-shadow: 0 4px 14px rgba(20, 40, 30, 0.12);
 }
 [data-theme='dark'] .tip {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(18, 21, 28, 0.88);
   border-color: var(--border);
 }
 .tip-head {
@@ -1186,12 +1235,13 @@ kbd {
   margin: 12px auto 0;
   padding: 14px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.86);
   border: 1px solid #c3c5ca;
+  box-shadow: 0 8px 24px rgba(20, 40, 30, 0.14);
   animation: level-in 0.5s ease both;
 }
 [data-theme='dark'] .garden {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(18, 21, 28, 0.88);
   border-color: var(--border);
 }
 .garden-layout {
@@ -1754,7 +1804,7 @@ kbd {
   opacity: 0;
 }
 .is-escaped .chrome,
-.is-escaped .viewport,
+.is-escaped .stage-wrap,
 .is-escaped .actionbar {
   opacity: 0.12;
 }

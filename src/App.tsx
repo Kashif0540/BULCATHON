@@ -6,6 +6,7 @@ import { randomSeed } from './game/rng';
 import { initialState, reducer, remainingFor, sanitizeRun, type GameState } from './game/state';
 import { KEYS, loadRun, loadSettings, loadStats, parseRun, parseStats, saveRun, saveSettings, saveStats, type Settings } from './game/storage';
 import { Level1 } from './levels/level1/Level1';
+import { Meadow } from './levels/level1/Meadow';
 import { Level2 } from './levels/level2/Level2';
 import { Level3 } from './levels/level3/Level3';
 import { Hud, TabStrip, Toolbar, Tools } from './ui/Chrome';
@@ -210,6 +211,8 @@ export default function App() {
           <Hud />
         </header>
 
+        <div className="stage-wrap">
+        {run.level === 1 && <Meadow />}
         <main className="viewport" id="play" tabIndex={-1}>
           <HintPanel />
           <div className={`level-stage ${!playable ? 'is-locked' : ''}`} ref={levelRef} aria-disabled={!playable || undefined} key={`${run.id}-${run.level}`}>
@@ -218,6 +221,7 @@ export default function App() {
             {run.level === 3 && <Level3 />}
           </div>
         </main>
+        </div>
 
         <FeedbackBar />
         {notice && (

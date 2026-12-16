@@ -46,12 +46,9 @@ export function Level1() {
     }
   }, [run.l1.solved, reducedMotion, sfx]);
 
-  const planted = run.l1.placement.filter(Boolean).length;
-  const bloom = run.l1.solved ? 1 : run.l1.wingsSeen ? 0.25 + planted * 0.12 : 0;
-
+  // The meadow backdrop (Meadow.tsx) sits behind this page and regains colour as the garden grows.
   return (
-    <div className="level level-1" style={{ ['--bloom' as string]: bloom }}>
-      <div className="l1-colour" aria-hidden="true" />
+    <div className="level level-1">
       <div className={`l1-hero ${run.l1.wingsSeen ? 'is-compact' : ''}`} ref={heroRef}>
         <button type="button" className="searchbar" disabled={!playable} onClick={() => say('You searched. Result 1 of 1: New Tab.')}>
           <span aria-hidden="true">🔍</span> Search NeverClose or type a URL
